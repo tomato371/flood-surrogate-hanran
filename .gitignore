@@ -1,0 +1,20 @@
+# Regeneratable from the raw simulator output via build_cache.py
+cache/
+
+# Trained checkpoints (5-42 MB each) - keep the repo lightweight.
+# Eval outputs (metrics.json + figures + example.png) ARE tracked, just not the weights.
+runs/*/best.pt
+runs/*/*.pt
+
+# Early exploratory run (539 MB, CSI 0.41, superseded by phase1/phase2/superres)
+runs/probe/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
