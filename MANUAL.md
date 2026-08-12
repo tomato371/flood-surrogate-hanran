@@ -94,7 +94,7 @@
 
 ### 環境の確認（PowerShell を開いて実行）
 ```powershell
-cd "D:\program\AE - Neural ODE - PINN\surrogate"
+cd <このリポジトリを置いたフォルダ>\surrogate
 python -c "import torch, numpy, pandas, matplotlib; print('torch', torch.__version__, 'CUDA:', torch.cuda.is_available())"
 ```
 → `CUDA: True` と表示されれば GPU 学習が使えます（`False` でも CPU で動きますが遅くなります）。
@@ -103,7 +103,7 @@ python -c "import torch, numpy, pandas, matplotlib; print('torch', torch.__versi
 - スタートメニューで「**PowerShell**」を検索して起動。
 - 以降のコマンドは、**必ず最初に下記で作業フォルダへ移動**してから実行してください：
 ```powershell
-cd "D:\program\AE - Neural ODE - PINN\surrogate"
+cd <このリポジトリを置いたフォルダ>\surrogate
 ```
 > フォルダ名に空白があるので、パスは必ず `" "` で囲みます。
 
@@ -134,7 +134,7 @@ cd "D:\program\AE - Neural ODE - PINN\surrogate"
 
 ## 6. 実行手順（コマンド集）
 
-> すべて `cd "D:\program\AE - Neural ODE - PINN\surrogate"` の状態で実行します。
+> すべて `cd <このリポジトリを置いたフォルダ>\surrogate` の状態で実行します。
 
 ### ① キャッシュ生成（通常は不要。最初から作り直す時だけ）
 生データの大量テキストを高速読込用に変換します。
@@ -164,7 +164,7 @@ python evaluate.py --ckpt runs\phase1\best.pt --device cuda
 
 ### ④ 推論＝高速エミュレータ（任意のハイドログラフで氾濫を生成）
 ```powershell
-python infer.py --ckpt runs\phase1\best.pt --tidal "D:\program\AE - Neural ODE - PINN\pinn-data\AE-pinn-break1\test3\data\tidal.txt" --init-from test3 --device cuda
+python infer.py --ckpt runs\phase1\best.pt --tidal "..\pinn-data\AE-pinn-break1\test3\data\tidal.txt" --init-from test3 --device cuda
 ```
 - 出力：`runs\phase1\infer\prediction.npz`（予測した h,u,v）
 - 画面に「何ステップを何秒で計算＝シミュレータ比◯◯倍」「最終浸水セル数」などが出ます。
@@ -211,7 +211,7 @@ python train.py --backbone unet --epochs 40 *> train_log.txt
 ```
 - 画面には出ず `train_log.txt` に記録されます。別の PowerShell で進捗を見るには：
 ```powershell
-Get-Content "D:\program\AE - Neural ODE - PINN\surrogate\train_log.txt" -Tail 20 -Wait
+Get-Content ".\train_log.txt" -Tail 20 -Wait
 ```
 （`-Wait` で追記をリアルタイム表示。見るのをやめるのは `Ctrl + C`。学習自体は止まりません）
 
@@ -235,7 +235,7 @@ Get-Process python | Stop-Process -Force
    - 50ケースを並列実行するバッチ駆動スクリプトが必要なら、担当（Claude）に依頼すると用意できます。
 2. **キャッシュ削除**：`cache\` フォルダを空にする（古いデータを消す）。
    ```powershell
-   Remove-Item "D:\program\AE - Neural ODE - PINN\surrogate\cache\*" -Force
+   Remove-Item ".\cache\*" -Force
    ```
 3. **再学習**：`python build_cache.py` → `python train.py --backbone unet --epochs 40`
    → これで正しい物理に基づくオペレータ完成。
@@ -276,10 +276,10 @@ Get-Process python | Stop-Process -Force
 
 ### まとめ（最短の使い方）
 ```powershell
-cd "D:\program\AE - Neural ODE - PINN\surrogate"
+cd <このリポジトリを置いたフォルダ>\surrogate
 # 既に学習済みなので、まずは評価と推論を試す：
 python evaluate.py --ckpt runs\phase1\best.pt --device cuda
-python infer.py --ckpt runs\phase1\best.pt --tidal "D:\program\AE - Neural ODE - PINN\pinn-data\AE-pinn-break1\test3\data\tidal.txt" --init-from test3 --device cuda
+python infer.py --ckpt runs\phase1\best.pt --tidal "..\pinn-data\AE-pinn-break1\test3\data\tidal.txt" --init-from test3 --device cuda
 ```
 これで「学習済みモデルで氾濫を高速予測 → 図と数値を確認」までを一人で回せます。
 ```

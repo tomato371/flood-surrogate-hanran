@@ -31,6 +31,7 @@ cache. See project memory `project-surrogate-spec`.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
@@ -42,9 +43,12 @@ from torch.utils.data import Dataset
 # --------------------------------------------------------------------------- #
 # Configuration
 # --------------------------------------------------------------------------- #
-# surrogate/  is a sibling of  pinn-data/  under "AE - Neural ODE - PINN/"
+# Training data (50 hanran simulator runs, ~150 GB raw) is NOT distributed with
+# this repo. Default layout: surrogate/ is a sibling of pinn-data/; override
+# with the SURROGATE_DATA_ROOT environment variable.
 _HERE = Path(__file__).resolve().parent
-DATA_ROOT = _HERE.parent / "pinn-data" / "AE-pinn-break1"
+DATA_ROOT = Path(os.environ.get("SURROGATE_DATA_ROOT",
+                                _HERE.parent / "pinn-data" / "AE-pinn-break1"))
 CACHE_DIR = _HERE / "cache"
 
 FLOODPLAIN = 2     # infm code: dynamics cells

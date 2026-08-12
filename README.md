@@ -26,8 +26,15 @@ regeneration is the *final* deferred step; the code needs no change — just cle
 
 ## Install
 
-Windows-native Python 3.10 (the GPU stack that works here):
-`torch 2.4.1+cu124` (CUDA), `numpy`, `pandas`, `matplotlib`. No WSL needed.
+Python 3.10+, `pip install -r requirements.txt` (tested with
+`torch 2.4.1+cu124` on Windows; CPU-only torch works for tests/inference).
+Offline unit tests: `python -m pytest tests/` (no simulator data needed; CI
+runs these on every push). 日本語の詳細な操作手順は [`MANUAL.md`](MANUAL.md)。
+
+> **Note — training data is not distributed.** The 50 raw simulator runs
+> (~150 GB) stay local; point `SURROGATE_DATA_ROOT` at your own copy to
+> retrain. Everything else in this repo (code, eval metrics, figures) is
+> self-contained, and the tests run without any data.
 
 ## Pipeline
 
@@ -96,10 +103,15 @@ Full 71-step rollout on 8 held-out scenarios, scored against the simulator
 
 Phase 1 (plain one-step U-Net) is the best rollout so far — pushforward
 training didn't improve it on this dataset, and FNO trails U-Net noticeably.
-An earlier draft of this README cited CSI 0.74 for Phase 1; that number was
-stale and didn't match the saved eval output above (`MANUAL.md` had already
-been corrected). Treat `runs/*/eval/metrics.json` as the source of truth over
-any number restated in prose.
+Treat `runs/*/eval/metrics.json` as the source of truth over any number
+restated in prose.
+
+Predicted vs. simulated flood fields and error evolution on a held-out
+scenario (more figures under `runs/*/eval/`):
+
+![Predicted vs simulated fields](runs/phase1/eval/test3_fields.png)
+
+![Error and CSI over the 71-step rollout](runs/phase1/eval/test3_curves.png)
 
 - **Super-resolution** (U-Net, 125 m → 25 m proxy for the eventual 25 m → 5 m
   path): **97% error reduction** vs. bicubic upsampling (10.8 cm → 0.27 cm).
